@@ -43,6 +43,10 @@ export function analyseProject(projectRequest, source = 'manual') {
   return apiRequest('POST', '/api/analyse', { projectRequest, source });
 }
 
+export function classifyRequirement(text) {
+  return apiRequest('POST', '/api/ml/classify', { text });
+}
+
 export function fetchDiscoverySuggestions(discoveryState) {
   return apiRequest('POST', '/api/discovery/suggestions', discoveryState);
 }

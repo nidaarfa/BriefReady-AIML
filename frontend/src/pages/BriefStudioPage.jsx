@@ -44,6 +44,7 @@ import OriginalRequestPanel from '../components/studio/OriginalRequestPanel.jsx'
 import VisualProjectMap from '../components/studio/VisualProjectMap.jsx';
 import VersionDiffPanel from '../components/studio/VersionDiffPanel.jsx';
 import ShareAndSignOffBar from '../components/studio/ShareAndSignOffBar.jsx';
+import MlClassificationSection from '../components/studio/MlClassificationSection.jsx';
 
 const CLARITY_BADGE = {
   Clear: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -614,6 +615,12 @@ export default function BriefStudioPage() {
                 'Confirmed requirements copied!'
               )
             }
+          />
+
+          {/* AIML Extension: Two-Stage ML Requirement Classification (separate from Gemini) */}
+          <MlClassificationSection
+            mlClassification={brief.mlClassification}
+            viewMode={viewMode}
           />
 
           {/* Improvement 1: Interactive Visual Project Map (Sitemap + User Flow) */}
