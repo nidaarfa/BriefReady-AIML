@@ -117,8 +117,8 @@ if (fs.existsSync(frontendIndexPath)) {
 // Centralized safe error handling
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`BriefReady server running on port ${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`BriefReady server running on 0.0.0.0:${PORT}`);
 });
 
 export default app;
