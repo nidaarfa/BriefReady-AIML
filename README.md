@@ -1,44 +1,165 @@
-# BriefReady — AI-Powered Project Discovery & Requirement Clarification Platform
+# BriefReady
+### AI-Powered Software Requirement Analysis and Classification
 
-**Tagline:** *From vague ideas to clear project briefs.*  
-**Team:** Team ZAN (Zoya Alina Jalal, Zulekha Zeeshan, Nida Arfa)  
-**Live App:** https://briefready-kf2d.onrender.com
+BriefReady is an intelligent software requirement analysis platform designed to transform informal project ideas into structured, clear and actionable software project briefs.
 
-BriefReady bridges the communication gap between non-technical clients and software developers. Clients can explore an idea through guided questions in simple terms, while freelancers and developers can paste a messy message, upload a PDF/Word brief, or pull benchmarks from a reference website URL — and immediately see what is **Confirmed** (backed by exact verbatim wording), **Unclear**, and **Missing**, alongside an interactive **Visual Project Map**, **Shareable Client Review Links with Mutual Sign-Off**, **Branded PDF Export**, and **Before-vs-After Version Diffing**.
+The platform combines Natural Language Processing, supervised Machine Learning and Generative AI to simplify requirement analysis and support systematic software project planning.
 
 ---
 
-## Shipped Features (Round 3 — Final Product)
+## Project Overview
 
-### 1. Guided Project Discovery (`/discover`) — For Clients
-- 7-step guided questionnaire in simple terms for non-technical clients.
-- **Category-adaptive questioning:** Step 3 adapts dynamically to 7 project categories (Online Store, Portfolio, Booking Platform, Business Website, Internal Dashboard, Mobile/Web App, Other).
-- **"I'm not sure" helper:** Explains questions in simple terms, provides clickable everyday examples, and tracks skipped decisions transparently.
-- **Optional AI feature suggestions** (`POST /api/discovery/suggestions`): Tailored feature cards where users explicitly **Accept**, **Edit**, or **Reject** each suggestion (plus add custom features).
-- **Live Visual Style Picker (Round 3 Improvement #1):** Choosing vague design terms (*Modern*, *Simple*, *Attractive*, *Professional*, *User-friendly*) shows interactive mini-UI browser & colour-palette preview cards so clients click concrete visual styles instead of guessing through text alone.
-- **Editable description & Analyser handoff** (`POST /api/discovery/generate` → `POST /api/analyse`): Drafts an editable project description and opens Brief Studio in **Client View**.
+BriefReady enables users to provide project descriptions in natural language and obtain structured information, including:
 
-### 2. Multi-Source Requirement Analyser (`/analyse`) — Core Developer Workflow
-- **Three input sources (Round 3 Improvement #3):**
-  1. **Paste Text** (10–8,000 characters with frontend & backend Zod validation + 4 one-click sample requests)
-  2. **Upload Document** (`POST /api/ingest/document` — extracts clean text from `.pdf`, `.docx`, `.txt`, and `.md` files up to 5 MB)
-  3. **Reference Website URL** (`POST /api/ingest/url` — SSRF-safe public URL fetcher that extracts page title, headings, and content highlights as a benchmark)
-- Uses the Google Gemini API (`@google/genai` Interactions API with structured JSON Schema output, `store: false` for privacy, `minimal`/`low` thinking latency, and instant 5-model failover across `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash` → `gemini-3.8-flash` → `gemini-4-hydrogen`).
-- **Programmatic Backend Evidence Verification (`verificationService.js`):**
-  - Verifies every evidence quote against the original text (exact, normalized, and ordered fragment matching) and automatically downgrades any unsupported `Confirmed` item out of Confirmed.
-  - Deduplicates near-identical items via Jaccard similarity, detects scope-vs-timeline and simple-vs-complex contradictions, safeguards `Requested` vs. `Suggested` deliverables, ranks Clarification Questions strictly `HIGH → MEDIUM → LOW`, and guarantees a normalized `projectMap` (sitemap + user flow).
-- Opens Brief Studio directly in **Developer View**.
+- Functional and Non-Functional Requirements
+- Requirement classification and analysis
+- Project clarity assessment
+- Missing information and clarification questions
+- Project deliverables and assumptions
+- Potential risks and technical considerations
+- Structured project briefs
 
-### 3. Brief and Clarification Studio (`/studio` & `/review/:token`) — For Both Users
-- **Interactive Visual Project Map (Round 3 Improvement #1):** Auto-generated clickable visual sitemap (Confirm/Include, Add, or Remove pages + screen element spotlight) and connected step-by-step **User Journey Flow** diagram.
-- **Live Style Picker inside Unclear Items (Round 3 Improvement #1):** Design-related unclear terms include a one-click **Pick visual style** live preview gallery right inside the card.
-- **Persistent Shareable Review Links & Mutual Sign-Off (Round 3 Improvement #2):**
-  - Opt-in persistence via `POST /api/briefs/share`, `GET/PATCH/DELETE /api/briefs/:token`, and `POST /api/briefs/:token/signoff`.
-  - Uses **Supabase PostgreSQL** (`backend/supabase/schema.sql`) when `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are configured, with an automatic zero-config local persistent fallback store for effortless local cloning and testing.
-  - Generates separate **Client Review Link** (`/review/:token?view=client`) and **Developer Review Link** (`/review/:token?view=developer`) with 7/14/30-day expiry, live **Save latest edits**, **Revoke link**, and **Client + Developer Mutual Sign-Off** (`In Review` → `Waiting on Client/Developer` → `Mutually Approved`).
-- **Closed-Loop Inline Answering & Before-vs-After Version Diffing (Round 3 Improvement #3):** Answer items inline across Clarification Questions, Unclear Requirements, and Missing Information and click **Create updated brief** to re-run the verified pipeline, auto-save to any active share link, and inspect a live **Version Diff Panel** showing clarity progression, newly confirmed items, and resolved uncertainties.
-- **Branded PDF Export & Live Copy (Round 3 Improvement #3):** Download a multi-page branded PDF brief (`jsPDF`, reflecting live edits, answers, visual map, version diff, and mutual sign-off) or copy any section / full brief to clipboard.
-- **Distinct Client View & Developer View:** Client View explains everything in simple terms with friendly priority labels; Developer View shows the Verification & Scope Diagnostics Strip, verified quote badges, tech notes, contradictions, Technical Considerations, and Backend Verification Report.
+---
+
+## AIML Implementation
+
+A two-stage supervised machine learning pipeline has been developed to automate software requirement classification.
+
+**Stage 1:** Classifies requirements into Functional Requirements and Non-Functional Requirements.
+
+**Stage 2:** Further classifies Non-Functional Requirements into 12 categories, including Security, Performance, Usability, Availability and Maintainability.
+
+The implementation uses TF-IDF feature extraction and compares Linear Support Vector Machine, Logistic Regression and Multinomial Naive Bayes algorithms.
+
+Linear SVM was selected based on its evaluation performance, achieving:
+
+- Stage 1 accuracy: 88.70%
+- Stage 2 accuracy: 74.81%
+- End-to-end accuracy: 77.74%
+
+The trained models are integrated into the backend through a Python inference system and REST API.
+
+---
+
+## Project Objective
+
+To develop an intelligent requirement analysis platform that combines machine learning and AI techniques to improve the organisation, classification and understanding of software requirements.
+
+---
+
+## Detailed Machine Learning Methodology
+
+### 1. Dataset Selection & Preprocessing
+- **Dataset:** `iamvaibhav100/software-requirements-dataset` ([`aiml/data/software_requirements_extended.csv`](aiml/data/software_requirements_extended.csv)), published under **CC0: Public Domain**.
+- **Original Schema & Size:** `977` records across `2` columns (`Type`, `Requirement`) spanning `14` raw labels (`F`, `FR`, `NFR`, `SE`, `PE`, `US`, `A`, `O`, `LF`, `SC`, `MN`, `L`, `FT`, `PO`).
+- **Two-Stage Label Mapping:**
+  - **Stage 1:** `F` (`209`) + `FR` (`312`) -> `Functional Requirement`; `NFR` (`110`) + all `11` fine-grained NFR labels -> `Non-Functional Requirement`.
+  - **Stage 2 (Non-Functional subset):** `Security` (`SE`), `Performance` (`PE`), `Usability` (`US`), `Availability` (`A`), `Operational` (`O`), `Look & Feel` (`LF`), `Scalability` (`SC`), `Maintainability` (`MN`), `Legal` (`L`), `Fault Tolerance` (`FT`), `Portability` (`PO`), and `Generic NFR` (`NFR`).
+- **Data Cleaning & Leakage Prevention (`977` -> `972` rows):**
+  - Normalized whitespace and UTF-8 punctuation artifacts without altering labels or fabricating samples.
+  - Removed `1` non-requirement header artifact (`"Fit Criterion"`, `SE`) and `4` duplicate/conflicting rows (`2` conflicting rows where `"Only registered customers can purchase streaming movies."` appeared under both `SE` and `F`, and `2` whitespace-duplicate `PE` rows), leaving **`972` unique texts**.
+- **Stratified Split:** Single **70/30 stratified split** (`680` train / `292` test overall; `317` train / `135` test for Stage 2 NFR subtypes) performed **before** TF-IDF vectorization (`0` text overlap between train and test), ensuring every class—including 2-sample `Portability` (`1` train / `1` test)—is evaluated.
+
+### 2. Feature Extraction & Model Comparison
+- **Vectorization:** `TfidfVectorizer(lowercase=True, ngram_range=(1, 2), sublinear_tf=True, min_df=1, max_features=10000)` inside `scikit-learn` `Pipeline` objects so vocabulary and IDF weights are learned strictly on the training split.
+- **Algorithms Compared:**
+  1. **Linear SVM** (`LinearSVC(class_weight="balanced", C=1.0)`)
+  2. **Logistic Regression** (`LogisticRegression(class_weight="balanced", max_iter=1000, C=2.0)`)
+  3. **Multinomial Naive Bayes** (`MultinomialNB(alpha=1.0)`)
+- **Class Imbalance Handling:** Handled via `class_weight="balanced"` for Linear SVM and Logistic Regression and evaluated using Macro F1—without fabricating synthetic samples.
+- **Training Notebook:** [`aiml/BriefReady_AIML_TwoStage_Training.ipynb`](aiml/BriefReady_AIML_TwoStage_Training.ipynb) (executed with class distribution charts, classification reports, and confusion matrices).
+
+### 3. Evaluation Results (Held-Out Stratified Test Set)
+
+**Stage 1 — Functional vs. Non-Functional Requirement (`n = 292`)**
+
+| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 |
+|---|---:|---:|---:|---:|---:|
+| **Linear SVM (`LinearSVC`, selected)** | **0.8870** | **0.8870** | **0.8892** | **0.8868** | **0.8871** |
+| Multinomial Naive Bayes | 0.8699 | 0.8694 | 0.8686 | 0.8690 | 0.8698 |
+| Logistic Regression | 0.8664 | 0.8670 | 0.8690 | 0.8663 | 0.8666 |
+
+**Stage 2 — 12-Class NFR Subtype Classification (`n = 135`)**
+
+| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 |
+|---|---:|---:|---:|---:|---:|
+| **Linear SVM (`LinearSVC`, selected)** | **0.7481** | **0.7155** | **0.6749** | **0.6772** | **0.7384** |
+| Logistic Regression | 0.7333 | 0.7145 | 0.6372 | 0.6460 | 0.7193 |
+| Multinomial Naive Bayes | 0.5111 | 0.3735 | 0.2645 | 0.2672 | 0.4539 |
+
+**End-to-End Two-Stage Test Evaluation (`n = 292`):** Accuracy **0.7774**, Macro F1 **0.6130**, Weighted F1 **0.7773**.
+
+**Technical Notes & Limitations:**
+- `LinearSVC` with `class_weight="balanced"` achieved the highest Macro F1 in both stages, whereas unweighted `MultinomialNB` dropped to `0.2672` Macro F1 on minority NFR subtypes in Stage 2.
+- Because `LinearSVC` produces decision margins rather than calibrated probabilities, the API reports `probabilitiesAvailable: false` rather than inventing confidence percentages.
+- Requirement classification is kept strictly separate from Gemini-based clarity/ambiguity analysis and programmatic verbatim quote verification.
+
+---
+
+## Core Platform Capabilities
+
+- **Guided Project Discovery (`/discover`):** 7-step category-adaptive questionnaire, uncertainty helpers, optional AI feature suggestions (`POST /api/discovery/suggestions`), and a live visual style picker.
+- **Multi-Source Requirement Analyser (`/analyse`):** Accepts pasted text (10–8,000 characters), uploaded documents (`.pdf`, `.docx`, `.txt`, `.md` up to 5 MB via `POST /api/ingest/document`), or public reference website URLs (`POST /api/ingest/url`), then performs Gemini structured extraction, programmatic verbatim quote verification (`verificationService.js`), contradiction detection, and additive two-stage ML classification (`mlClassifierService.js`).
+- **Brief & Clarification Studio (`/studio` & `/review/:token`):** Editable Client and Developer views, interactive Visual Project Map (sitemap + user journey flow), closed-loop inline answering with before-vs-after version diffing, opt-in shareable review links with mutual client/developer sign-off (Supabase PostgreSQL via `backend/supabase/schema.sql` or automatic local JSON fallback), and branded PDF export (`jsPDF`).
+
+---
+
+## Backend Integration & REST API Documentation
+
+- **Packaged Models:** [`backend/ml/models/stage1_fr_nfr_pipeline.joblib`](backend/ml/models/stage1_fr_nfr_pipeline.joblib) and [`backend/ml/models/stage2_nfr_subtype_pipeline.joblib`](backend/ml/models/stage2_nfr_subtype_pipeline.joblib)
+- **Python Inference Script:** [`backend/ml/predict.py`](backend/ml/predict.py) loads both pipelines relative to its own directory and returns structured JSON predictions.
+- **Node.js Subprocess Bridge:** [`backend/services/mlClassifierService.js`](backend/services/mlClassifierService.js) invokes Python safely via `node:child_process` `spawn` (no shell interpolation, 15s timeout, sanitized environment stripping API keys and database secrets, graceful fallback if Python or model files are unavailable).
+
+### API Endpoints
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/health` | `GET` | Service status check (`aiConfigured`, `model`, `mlClassifierReady`, `shareStorage`) |
+| `/api/ml/classify` | `POST` | Standalone two-stage ML requirement classifier accepting `{ "text": "..." }` (or `requirementText`, 5–4,000 chars) |
+| `/api/analyse` | `POST` | Full requirement analysis with Gemini structured extraction, programmatic quote verification, and additive `mlClassification` |
+| `/api/discovery/suggestions` | `POST` | Generates optional feature suggestions during Guided Project Discovery |
+| `/api/discovery/generate` | `POST` | Converts discovery answers into an editable project description |
+| `/api/ingest/document` | `POST` | Extracts clean text from uploaded `.pdf`, `.docx`, `.txt`, or `.md` files |
+| `/api/ingest/url` | `POST` | SSRF-safe public URL fetcher extracting headings and content summary |
+| `/api/briefs/share`, `/api/briefs/:token`, `/api/briefs/:token/signoff` | `POST` / `GET` / `PATCH` / `DELETE` | Opt-in persistent shareable review links and mutual sign-off |
+
+#### Example `POST /api/ml/classify` Response
+```json
+{
+  "success": true,
+  "data": {
+    "requirementText": "The system must encrypt all user passwords.",
+    "requirementType": "Non-Functional Requirement",
+    "nfrSubtype": "Security",
+    "stage1": {
+      "label": "Non-Functional Requirement",
+      "model": "TF-IDF + LinearSVC (balanced)"
+    },
+    "stage2": {
+      "applied": true,
+      "label": "Security",
+      "model": "TF-IDF + LinearSVC (balanced)"
+    },
+    "modelInfo": {
+      "stage1": {
+        "task": "Functional vs. Non-Functional Requirement Classification",
+        "algorithm": "TF-IDF + LinearSVC (balanced)",
+        "classes": ["Functional Requirement", "Non-Functional Requirement"]
+      },
+      "stage2": {
+        "task": "Non-Functional Requirement Subtype Classification",
+        "algorithm": "TF-IDF + LinearSVC (balanced)",
+        "classes": [
+          "Security", "Performance", "Usability", "Availability",
+          "Operational", "Look & Feel", "Scalability", "Maintainability",
+          "Legal", "Fault Tolerance", "Portability", "Generic NFR"
+        ]
+      },
+      "probabilitiesAvailable": false
+    }
+  }
+}
+```
 
 ---
 
@@ -46,26 +167,27 @@ BriefReady bridges the communication gap between non-technical clients and softw
 
 | Layer | Technology |
 |---|---|
+| Machine Learning & NLP | Python 3, `scikit-learn` (`TfidfVectorizer`, `LinearSVC`, `LogisticRegression`, `MultinomialNB`), `joblib`, `pandas`, `matplotlib` |
+| Backend | Node.js 20+ (ESM), Express 4, Zod, Helmet, CORS, Express Rate Limit, `multer`, `pdf-parse`, `mammoth` |
+| Generative AI | Google Gemini API (`@google/genai`, structured JSON Schema output, `store: false`, multi-model failover) |
 | Frontend | React 18 (Vite 6), Tailwind CSS 3, React Router 6, Lucide Icons, `jsPDF` |
-| Backend | Node.js 20+ (ESM), Express 4, Helmet, CORS, Express Rate Limit, `multer`, `pdf-parse`, `mammoth` |
-| AI | Google Gemini API (`@google/genai`, `gemini-3.5-flash-lite` primary + 5-model instant failover, `store: false`) |
-| ML Classifier | Python 3 + `scikit-learn` (`TfidfVectorizer` + `LinearSVC`, two-stage `.joblib` pipelines invoked via Node `child_process`) |
-| Persistence (Opt-In) | Supabase PostgreSQL REST API (`backend/supabase/schema.sql`) + automatic zero-config local file fallback |
-| Validation & Testing | Zod + Node.js built-in test runner (`node --test`) |
+| Persistence (Opt-In) | Supabase PostgreSQL REST API (`backend/supabase/schema.sql`) + automatic local JSON fallback |
+| Testing | Node.js built-in test runner (`node --test`) |
 
 ---
 
-## Local Setup & Running (Reproducible in 2 Minutes)
+## Local Setup & Running
 
 ### Prerequisites
-- Node.js 20+
-- Python 3 with `scikit-learn` and `joblib` (for the two-stage ML requirement classifier; if unavailable, Gemini analysis continues normally)
-- A Google Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
+- **Node.js 20+**
+- **Python 3** with `scikit-learn` and `joblib` (required for the ML classifier; if unavailable, core Gemini analysis continues normally)
+- A **Google Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey)
 
 ### 1. Install all dependencies
 ```bash
 npm run install:all
 ```
+*(On Windows PowerShell, if `npm.ps1` is blocked by execution policy, use `npm.cmd` instead of `npm`.)*
 
 ### 2. Configure backend environment
 ```bash
@@ -84,14 +206,12 @@ SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
 ```
 
-*(Optional Supabase setup: run [`backend/supabase/schema.sql`](backend/supabase/schema.sql) once in your Supabase SQL Editor and add `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` to `backend/.env` or Render Environment Variables.)*
-
 ### 3. Run in development
-Terminal 1 (Backend):
+Terminal 1 (Backend on port `5000`):
 ```bash
 npm run dev:backend
 ```
-Terminal 2 (Frontend):
+Terminal 2 (Frontend on port `5173`):
 ```bash
 npm run dev:frontend
 ```
@@ -104,63 +224,22 @@ npm start
 ```
 Open `http://localhost:5000` (Express serves both `/api/*` and the built React SPA).
 
-### 5. Run automated backend tests
+---
+
+## Automated Testing
+
+Run the complete backend test suite (`19` tests across [`backend/tests/api.test.js`](backend/tests/api.test.js), [`backend/tests/ml.test.js`](backend/tests/ml.test.js), [`backend/tests/round3.test.js`](backend/tests/round3.test.js), and [`backend/tests/verification.test.js`](backend/tests/verification.test.js)):
+
 ```bash
 npm run test:backend
 ```
 
----
-
-## AIML Extension: Two-Stage Software Requirement Classification
-
-BriefReady includes a supervised two-stage NLP/ML requirement classifier trained offline and integrated additively into the Express backend without altering the UI, evidence verification, or clarity/ambiguity analysis.
-
-### Architecture & Separation of Concerns
-1. **Stage 1 (Binary Classification):** Classifies each requirement statement as **Functional Requirement** (`FR` + `F`) or **Non-Functional Requirement** (`NFR` + 11 NFR subcategories).
-2. **Stage 2 (12-Class NFR Subtype Classification):** When Stage 1 predicts `Non-Functional Requirement`, Stage 2 identifies the subtype: `Security`, `Performance`, `Usability`, `Availability`, `Operational`, `Look & Feel`, `Scalability`, `Maintainability`, `Legal`, `Fault Tolerance`, `Portability`, or `Generic NFR`.
-3. **Backend Integration:**
-   - Pretrained pipelines ([`backend/ml/models/stage1_fr_nfr_pipeline.joblib`](backend/ml/models/stage1_fr_nfr_pipeline.joblib) and [`backend/ml/models/stage2_nfr_subtype_pipeline.joblib`](backend/ml/models/stage2_nfr_subtype_pipeline.joblib)) are loaded at inference time by [`backend/ml/predict.py`](backend/ml/predict.py) using paths relative to the script's own directory.
-   - [`backend/services/mlClassifierService.js`](backend/services/mlClassifierService.js) invokes Python via `spawn` with sanitized environment variables (no API keys exposed) and graceful fallback.
-   - **Additive Analysis Hook:** `POST /api/analyse` attaches `mlClassification` alongside the unchanged Gemini analysis and programmatic verification report.
-   - **Standalone Endpoint:** `POST /api/ml/classify` accepts `{ "text": "..." }` and returns `{ requirementType, nfrSubtype, stage1, stage2, modelInfo }` (without fabricating probabilities from `LinearSVC` decision margins).
-
-### Dataset & Training Setup
-- **Dataset:** `iamvaibhav100/software-requirements-dataset` (`software_requirements_extended.csv`, **CC0: Public Domain**)
-- **Records:** 977 raw rows (`Type`, `Requirement`), cleaned to **972 unique rows** after removing 1 non-requirement header artifact (`"Fit Criterion"`) and 4 duplicate/conflicting rows to prevent train/test leakage.
-- **Split & Features:** Stratified 70/30 split (**680** train / **292** test overall; **317** train / **135** test for Stage 2 NFR subtypes so all 12 classes including 2-sample `Portability` are represented in both splits) using `TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=10000)` inside `sklearn` `Pipeline` objects.
-- **Class Imbalance Handling:** `class_weight='balanced'` for Logistic Regression and Linear SVM (no synthetic samples fabricated).
-
-### Model Comparison Results (Held-Out Test Set)
-
-**Stage 1 — Functional vs. Non-Functional (`n = 292`)**
-
-| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 |
-|---|---:|---:|---:|---:|---:|
-| **Linear SVM (`LinearSVC`, selected)** | **0.8870** | **0.8870** | **0.8892** | **0.8868** | **0.8871** |
-| Multinomial Naive Bayes | 0.8699 | 0.8694 | 0.8686 | 0.8690 | 0.8698 |
-| Logistic Regression | 0.8664 | 0.8670 | 0.8690 | 0.8663 | 0.8666 |
-
-**Stage 2 — 12-Class NFR Subtypes (`n = 135`)**
-
-| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 |
-|---|---:|---:|---:|---:|---:|
-| **Linear SVM (`LinearSVC`, selected)** | **0.7481** | **0.7155** | **0.6749** | **0.6772** | **0.7384** |
-| Logistic Regression | 0.7333 | 0.7145 | 0.6372 | 0.6460 | 0.7193 |
-| Multinomial Naive Bayes | 0.5111 | 0.3735 | 0.2645 | 0.2672 | 0.4539 |
-
-**End-to-End Two-Stage Test Evaluation (`n = 292`):** Accuracy **0.7774**, Macro F1 **0.6130**, Weighted F1 **0.7773**.
+**Verified Test Coverage:**
+- **ML Classifier Tests (`ml.test.js`):** Packaged `.joblib` file presence check, Zod validation (empty/short input rejection), live `POST /api/ml/classify` inference for `Functional Requirement`, `Security`, `Performance`, and `Usability`, absence of fabricated probabilities, graceful handling of missing model files or Python execution errors, and additive multi-statement classification.
+- **Core Backend Tests (`api.test.js`, `verification.test.js`, `round3.test.js`):** Request/response schema validation, verbatim quote verification and downgrading, deduplication, contradiction heuristics, document/URL ingestion with SSRF protection, and share-link persistence/sign-off lifecycle.
 
 ---
 
-## Post-Hackathon Product Roadmap (Credible Next Steps)
-
-1. **Workspace Accounts & Project History (Month 1):** Optional Google/email login via Supabase Auth so agencies can manage multiple client briefs, track sign-off status across projects, and filter by clarity state.
-2. **Real-Time Collaborative Editing & Inline Comments (Month 2):** Upgrade shared `/review/:token` links with Supabase Realtime subscriptions so clients and developers can see answers, checklist updates, and sign-offs live without manual save/refresh.
-3. **Project Tool Integrations & Effort Estimation Assist (Month 3):** One-click export of mutually approved deliverables and user flows into Jira, Linear, Trello, or GitHub Issues, plus range-based complexity sizing derived strictly from confirmed scope.
-
----
-
-## Disclosure of AI Tools & Open-Source Libraries
-- **Runtime AI:** Google Gemini API (`@google/genai` SDK), always constrained by Zod schemas and programmatic backend quote verification.
-- **Open-Source Libraries:** React, Vite, Tailwind CSS, React Router, Lucide React, jsPDF, Express, Helmet, CORS, Express Rate Limit, Zod, Multer, pdf-parse, Mammoth.
-- **Development Assistance:** AI coding assistant tools were used during the official hackathon window for scaffolding, debugging, optimization, and testing.
+## Dataset Attribution & Open-Source Libraries
+- **Dataset:** `iamvaibhav100/software-requirements-dataset` (**CC0: Public Domain**).
+- **Libraries:** `scikit-learn`, `joblib`, `pandas`, `matplotlib`, React, Vite, Tailwind CSS, React Router, Lucide React, `jsPDF`, Express, Helmet, CORS, Express Rate Limit, Zod, Multer, `pdf-parse`, Mammoth, and `@google/genai`.
